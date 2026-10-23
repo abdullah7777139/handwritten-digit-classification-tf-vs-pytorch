@@ -1,0 +1,11 @@
+# Versions printed in the notebook outputs of the author's run
+# (Python 3.13.14, native Windows, CPU only).
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.0
+matplotlib==3.11.1
+tensorflow==2.21.0   # installs Keras as a dependency
+torch==2.14.0        # the author's run used the CPU build, reported as 2.14.0+cpu
+
+# Jupyter is needed to run the notebooks; its version was not recorded.
+# Install it separately, e.g.:  pip install notebook
