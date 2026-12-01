@@ -1,149 +1,252 @@
 # Handwritten Digit Classification: TensorFlow vs PyTorch
 
-A deep learning project comparing CNNs built from scratch in TensorFlow/Keras and PyTorch with EfficientNetB0 transfer learning and fine-tuning on the EMNIST Digits dataset.
+A comparative deep learning project using **TensorFlow/Keras** and **PyTorch** to build Convolutional Neural Networks (CNNs) for handwritten digit classification on the **EMNIST Digits** dataset. The project also includes a supplementary transfer-learning study using ImageNet-pretrained models.
+
+![Final test results](figures/final_test_results.png)
 
 ## Project Overview
 
-This project investigates three questions:
+This project explores CNN-based handwritten digit classification through three main stages:
 
-1. How do CNNs built from scratch in TensorFlow/Keras and PyTorch compare on handwritten digit classification?
-2. Can transfer learning with EfficientNetB0 outperform a CNN trained from scratch on this dataset?
-3. How do fine-tuning learning rates affect model performance?
+- **CNN experiments:** A baseline and 20 additional configurations were implemented in both TensorFlow/Keras and PyTorch. The best configuration within each framework was selected using validation performance.
+- **Transfer learning:** Three ImageNet-pretrained backbones (MobileNetV2, ResNet50, and EfficientNetB0) were evaluated, followed by additional EfficientNetB0 fine-tuning experiments.
+- **Final evaluation:** The selected models were retrained with a larger training budget and evaluated on the 40,000-image test set in Notebook 06.
 
-The project includes data preparation, controlled experiments, model evaluation, and error analysis. Both frameworks are evaluated using the same dataset split and classification metrics.
-
-## Dataset
-
-The project uses the **EMNIST Digits** dataset, a collection of handwritten digit images covering 10 classes (digits 0–9).
-
-- **Training set:** 240,000 images
-- **Test set:** 40,000 images
-- **Training/validation split:** 216,000 training images and 24,000 validation images
-- **Number of classes:** 10
-- **Validation split seed:** 42
-
-The images are loaded and oriented during preprocessing to ensure that the digits are displayed correctly.
-
-Dataset reference:
-
-Cohen, G., Afshar, S., Tapson, J., & van Schaik, A. (2017). *EMNIST: an extension of MNIST to handwritten letters.* [arXiv:1702.05373](https://arxiv.org/abs/1702.05373)
-
-## Experiments
-
-### 1. CNN from Scratch
-
-CNN models were developed independently in TensorFlow/Keras and PyTorch. Each framework included 20 experiment configurations to investigate model and training choices.
-
-### 2. EfficientNetB0 Transfer Learning
-
-EfficientNetB0 pretrained on ImageNet was adapted for digit classification. The experiments progressed from using the pretrained model with frozen feature layers to fine-tuning the network.
-
-### 3. Fine-Tuning Learning Rates
-
-Two learning rates were compared in the final EfficientNetB0 experiments:
-
-- `1e-5`
-- `1e-4`
-
-The final comparison uses validation performance for model selection.
+The project focuses on model performance, validation-based model selection, framework implementation, and error analysis.
 
 ## Final Results
 
-The following table reports the final recorded results for the main model configurations.
+The following table reports the results from the final evaluation in Notebook 06.
 
-| Model | Validation Accuracy | Test Accuracy | Test Errors |
-|---|---:|---:|---:|
-| CNN — PyTorch | 99.66% | 99.62% | 152 |
-| CNN — TensorFlow/Keras | 99.64% | 99.64% | 144 |
-| EfficientNetB0 — Fine-tuned, LR `1e-4` | 99.41% | 99.45% | 220 |
-| EfficientNetB0 — Fine-tuned, LR `1e-5` | 99.21% | 99.29% | 284 |
+| Model | Selected configuration | Validation accuracy | Test accuracy | Test errors |
+|---|---|---:|---:|---:|
+| CNN, TensorFlow/Keras | Notebook 02, Experiment 19 | 99.64% | 99.64% | 144 |
+| CNN, PyTorch | Notebook 03, Experiment 20 | 99.66% | 99.62% | 152 |
+| EfficientNetB0, fine-tuned (`LR = 1e-4`) | Notebook 05 | 99.41% | 99.45% | 220 |
+| EfficientNetB0, fine-tuned (`LR = 1e-5`) | Notebook 04 | 99.21% | 99.29% | 284 |
 
-**Best recorded test accuracy:** TensorFlow/Keras CNN at **99.64%**.
+*Validation accuracy is reported at the best validation-loss epoch of each final retraining run. Test errors are counted out of 40,000 images.*
 
-The CNNs trained from scratch performed slightly better than the final EfficientNetB0 fine-tuning configurations. In this task, transfer learning did not provide a performance advantage over the scratch-trained CNNs.
+### Interpreting the Results
 
-The two EfficientNetB0 learning rates also produced different results, with `1e-4` outperforming `1e-5` in the final recorded comparison.
+- The TensorFlow and PyTorch CNNs achieved very similar test accuracy. Their difference is **0.02 percentage points**, equivalent to 8 images out of 40,000. This small difference does not establish that one framework is better than the other.
+- The selected CNNs use **different architectures**. Therefore, this is a comparison of the best configurations found within each framework, not a controlled comparison of two identical networks.
+- In this particular setup, the scratch-trained CNNs achieved higher test accuracy than the fine-tuned EfficientNetB0 models. This result should not be generalized to all transfer-learning tasks or configurations.
+- All reported experiments used one seed and one data split. No multi-seed evaluation was performed.
 
-These results represent the recorded runs rather than a multi-seed statistical comparison.
+## Dataset
 
-## Visual Results
+The project uses **EMNIST Digits**, a handwritten digit dataset containing 10 classes (digits 0–9). The images are grayscale and have a resolution of 28 × 28 pixels.
 
-The following figures show the experiment results and final PyTorch CNN confusion matrix.
+### Dataset Split
 
-### TensorFlow/Keras Experiments
+| Split | Number of images | Description |
+|---|---:|---|
+| Training | 216,000 | 90% of the official training set |
+| Validation | 24,000 | 10% of the official training set |
+| Test | 40,000 | Official test set |
 
-![TensorFlow experiments 1–10](figures/tf_experiments_1_10.png)
+The training and validation split is stratified and uses `random_state = 42`.
 
-![TensorFlow experiments 11–20](figures/tf_experiments_11_20.png)
+Notebook 01 performs the following preparation steps:
 
-### PyTorch Experiments
+- Downloads and loads the EMNIST Digits dataset.
+- Corrects image orientation using a transpose, selected through visual inspection.
+- Checks the training and validation data for blank images and duplicates.
+- Checks for overlap between the training and validation splits.
+- Saves the prepared splits so that the subsequent notebooks use the same data.
+- Scales pixel values to the range [0, 1] when loading the data.
 
-![PyTorch experiments 1–10](figures/pytorch_experiments_1_10.png)
+No blank images or duplicates were found in the training or validation splits, and no overlap was found between them.
 
-![PyTorch experiments 11–20](figures/pytorch_experiments_11_20.png)
+![Dataset orientation correction](figures/dataset_orientation_before_after.png)
+
+**Dataset reference:**
+
+Cohen, G., Afshar, S., Tapson, S., & van Schaik, A. (2017). *EMNIST: an extension of MNIST to handwritten letters.* [arXiv:1702.05373](https://arxiv.org/abs/1702.05373)
+
+## Project Notebooks
+
+The notebooks are intended to be run in the following order. Notebooks 02–06 use the prepared data generated by Notebook 01.
+
+| Notebook | Description |
+|---|---|
+| [`01_Data_Audit_and_Preparation.ipynb`](01_Data_Audit_and_Preparation.ipynb) | Dataset download, orientation correction, data splitting, data audit, and saving prepared data. |
+| [`02_TensorFlow_CNNs_from_Scratch.ipynb`](02_TensorFlow_CNNs_from_Scratch.ipynb) | Baseline CNN and 20 additional CNN experiments using TensorFlow/Keras. |
+| [`03_PyTorch_CNNs_from_Scratch.ipynb`](03_PyTorch_CNNs_from_Scratch.ipynb) | Baseline CNN and 20 additional CNN experiments using PyTorch. |
+| [`04_TensorFlow_Transfer_Learning.ipynb`](04_TensorFlow_Transfer_Learning.ipynb) | Feature extraction and initial fine-tuning experiments with pretrained backbones. |
+| [`05_TensorFlow_Fine_Tuning_Experiments.ipynb`](05_TensorFlow_Fine_Tuning_Experiments.ipynb) | Further EfficientNetB0 experiments involving classifier design, unfrozen layers, and learning rates. |
+| [`06_Final_Evaluation_and_Error_Analysis.ipynb`](06_Final_Evaluation_and_Error_Analysis.ipynb) | Final model retraining, test-set evaluation, and error analysis. |
+
+## CNN Experiments: TensorFlow and PyTorch
+
+Notebooks 02 and 03 investigate a baseline CNN and 20 additional experiment configurations in each framework.
+
+The experiments explore changes to:
+
+- Network depth and number of filters.
+- Kernel sizes and pooling strategies.
+- Batch Normalization and Dropout.
+- Data augmentation.
+- Dense-layer architecture.
+- Learning rates and training budget.
+
+The experiments use Adam, a batch size of 128, and seed 42. Early stopping monitors validation loss. The usual maximum is 15 epochs with patience 3; Experiment 20 uses up to 30 epochs with patience 5.
+
+The same set of experiment variants was implemented in both frameworks, with corresponding settings aligned where applicable. However, framework implementations and the final selected architectures are not identical.
+
+![TensorFlow and PyTorch validation comparison](figures/tf_vs_pytorch_validation_paired.png)
+
+The individual experiment charts are also available:
+
+- [TensorFlow experiments 1–10](figures/tf_experiments_1_10.png)
+- [TensorFlow experiments 11–20](figures/tf_experiments_11_20.png)
+- [PyTorch experiments 1–10](figures/pytorch_experiments_1_10.png)
+- [PyTorch experiments 11–20](figures/pytorch_experiments_11_20.png)
+
+### Selected CNN Architectures
+
+The best configuration in each framework was selected using validation performance.
+
+| Component | TensorFlow/Keras (Experiment 19) | PyTorch (Experiment 20) |
+|---|---|---|
+| Data augmentation | Rotation ±10.8°, zoom ±10%, shift 5% | Rotation ±10.8°, zoom ±10%, shift 5% |
+| Convolution blocks | Conv 32 → Conv 64 → Conv 128, each with BatchNorm, ReLU, and MaxPool | Conv 32 → Conv 64, each with ReLU and MaxPool |
+| Classifier | Dense 64 → Dropout 0.3 → Dense 10 | Linear 64 → Dropout 0.3 → Linear 10 |
+| Parameters | 168,010 | 220,234 |
+
+The parameter count for the TensorFlow model includes Batch Normalization moving statistics.
+
+### Training Curves
+
+The following figures show the training and validation accuracy and loss for the selected CNN models.
+
+**TensorFlow/Keras CNN**
+
+![TensorFlow CNN training curves](figures/training_curves_tensorflow_cnn_final.png)
+
+**PyTorch CNN**
+
+![PyTorch CNN training curves](figures/training_curves_pytorch_cnn_final.png)
+
+## Transfer Learning
+
+The supplementary transfer-learning study evaluates three ImageNet-pretrained backbones:
+
+- MobileNetV2
+- ResNet50
+- EfficientNetB0
+
+The grayscale images are repeated across three channels and resized from 28 × 28 to 64 × 64 pixels.
+
+The classification head follows this structure:
+
+`Backbone → GlobalAveragePooling → Dense(64) → Dense(10)`
+
+### Feature Extraction Results
+
+| Backbone | Validation accuracy |
+|---|---:|
+| MobileNetV2 | 96.34% |
+| ResNet50 | 97.97% |
+| EfficientNetB0 | 98.16% |
+
+EfficientNetB0 achieved the highest validation accuracy during feature extraction and was selected for further fine-tuning.
+
+Fine-tuning in Notebook 04 achieved 98.96% validation accuracy with a learning rate of `1e-5`. Notebook 05 then explored additional configurations, including different classifier designs, numbers of unfrozen layers, and learning rates (`3e-6`, `1e-5`, `3e-5`, and `1e-4`).
+
+These screening runs were relatively short (3–8 epochs). The selected EfficientNetB0 configurations were retrained with a larger training budget in Notebook 06 before final test evaluation.
+
+## Error Analysis
+
+Notebook 06 performs error analysis on the PyTorch CNN, which had the highest validation accuracy among the selected CNN models.
+
+The analysis includes:
+
+- Confusion matrix.
+- Per-digit precision and recall.
+- The 20 most confident incorrect predictions.
+
+The most frequent confusion was a true digit **3** predicted as **5** (10 images), followed by a true digit **7** predicted as **4** (8 images).
 
 ### Confusion Matrix
 
 ![PyTorch CNN confusion matrix](figures/confusion_matrix_pytorch_cnn.png)
 
-> Ensure these five image files exist in the repository under the `figures/` directory. The image filenames and capitalization must match the links above.
+### Most Confident Incorrect Predictions
 
-## Repository Structure
+![Most confident errors made by the PyTorch CNN](figures/most_confident_errors_pytorch_cnn.png)
 
-The project is organized into six notebooks:
+## Methodology and Limitations
 
-| Notebook | Purpose |
-|---|---|
-| `Notebook 01` | Dataset loading, preprocessing, orientation checks, and data preparation |
-| `Notebook 02` | TensorFlow/Keras CNN experiments |
-| `Notebook 03` | PyTorch CNN experiments |
-| `Notebook 04` | EfficientNetB0 transfer learning and initial fine-tuning experiments |
-| `Notebook 05` | Further EfficientNetB0 fine-tuning experiments |
-| `Notebook 06` | Final comparison, model selection, and error analysis |
+The following considerations are important when interpreting the results:
 
-The exact filenames may include additional numbering or descriptive text. Open the notebooks in order to follow the workflow.
+- **Model selection:** The best CNN configuration in each framework, the preferred transfer-learning backbone, fine-tuning settings, and the model selected for error analysis were chosen using validation performance.
+- **Early stopping:** CNN training uses validation loss for early stopping. Validation accuracy is used when comparing configurations and selecting models.
+- **Final retraining:** Selected configurations were retrained with a larger epoch budget before the final test evaluation.
+- **Test-set independence:** During an earlier development run of Notebook 06, test accuracy was used to select the model for error analysis. This was corrected so that validation performance determines the model used for error analysis. However, because test results had already been viewed during development, the test set was not completely untouched. The reported test metrics should therefore not be interpreted as a fully independent final evaluation.
+- **Validation reuse:** The same 24,000 validation images are used for early stopping and for selecting among multiple configurations. This repeated use can make validation results optimistic.
+- **Single run:** All experiments use one seed and one split. No multi-seed statistics were computed, so small differences may reflect run-to-run variation.
+- **Architecture differences:** The selected TensorFlow and PyTorch CNNs have different architectures. Their results should not be interpreted as an isolated measurement of framework performance.
+- **Training time:** Recorded training times were measured on a shared CPU machine and are not intended as a reliable speed benchmark between frameworks.
 
-## Evaluation
+## Reproducing the Experiments
 
-The project uses validation accuracy to compare configurations and select models during the final workflow. Test accuracy and test error counts are reported for the final recorded models.
+### 1. Set Up the Environment
 
-The confusion matrix and error analysis help identify misclassified digits and provide insight into the remaining classification errors.
+The recorded experiments used Python 3.13.14 on Windows with CPU execution.
 
-## Important Methodological Note
-
-During an earlier run of Notebook 06, test accuracy was used to select a model for error analysis. This was corrected in the final run so that model selection used validation accuracy.
-
-However, because test results had already been inspected during development, the test set was not completely untouched throughout the entire project. The reported test metrics should therefore be interpreted with this limitation in mind, rather than as a fully independent final evaluation.
-
-The experiments were conducted with a limited number of runs and a single validation split. No multi-seed statistical analysis was performed, and the results may vary across runs.
-
-## Computational Notes
-
-- The experiments were run on a CPU-based environment.
-- Notebook 05 took approximately **9 hours** in the recorded run.
-- Training time depends on the hardware, library versions, and experiment configuration.
-- EfficientNetB0 fine-tuning can be computationally expensive, particularly on a CPU.
-
-## Requirements
-
-Install the packages listed in `requirements.txt` in a compatible Python environment.
+Install the project requirements:
 
 ```bash
 pip install -r requirements.txt
+pip install notebook
 ```
 
-The exact package versions and hardware-specific installation requirements should be taken from the included `requirements.txt` and verified against the environment used to run the notebooks. A CPU-only PyTorch installation may require a platform-specific installation command.
+### 2. Run the Notebooks in Order
+
+Start with:
+
+`01_Data_Audit_and_Preparation.ipynb`
+
+This notebook downloads EMNIST into `data/raw/` and saves the prepared splits into `data/prepared/`.
+
+If the automatic download fails, download `emnist-gzip.zip` manually into `data/raw/`, following the instructions in Notebook 01.
+
+Then run Notebooks 02 through 06 in order.
+
+### 3. Important Note for Notebook 06
+
+Notebook 06 imports PyTorch before TensorFlow intentionally. Importing them in the opposite order may cause a crash on some machines.
+
+### Recorded Training Time
+
+The following times are the sums of the per-run times printed in the notebooks:
+
+| Notebook | Approximate CPU training time |
+|---|---:|
+| Notebook 02 | 7.7 hours |
+| Notebook 03 | 11.7 hours |
+| Notebook 04 | 3.8 hours |
+| Notebook 05 | 9.4 hours |
+| Notebook 06 | Not recorded |
+
+Actual training time may vary depending on hardware, software versions, and system configuration.
+
+## Repository Structure
+
+```text
+├── 01_Data_Audit_and_Preparation.ipynb
+├── 02_TensorFlow_CNNs_from_Scratch.ipynb
+├── 03_PyTorch_CNNs_from_Scratch.ipynb
+├── 04_TensorFlow_Transfer_Learning.ipynb
+├── 05_TensorFlow_Fine_Tuning_Experiments.ipynb
+├── 06_Final_Evaluation_and_Error_Analysis.ipynb
+├── figures/
+├── requirements.txt
+└── README.md
+```
 
 ## AI Assistance Disclosure
 
-AI tools were used to assist with selected code, code review, debugging, documentation, and README refinement. This included assistance with a PyTorch training function and code for reviewing, preparing, and analyzing images.
-
-The project’s experiments, result interpretation, and final documentation should be understood in the context of this assistance. AI-generated suggestions were reviewed and incorporated as part of the project workflow.
-
-## Conclusion
-
-This project compares scratch-trained CNNs in TensorFlow/Keras and PyTorch with EfficientNetB0 transfer learning and fine-tuning for handwritten digit classification.
-
-In the final recorded results, both scratch-trained CNNs achieved higher test accuracy than the fine-tuned EfficientNetB0 configurations. The experiments also demonstrate how learning-rate choices can affect fine-tuning performance and why validation-based model selection and transparent evaluation practices matter.
-
-The project provided practical experience in deep learning workflows, framework comparison, transfer learning, fine-tuning, model evaluation, and error analysis.
+AI tools were used to assist with selected parts of the project workflow, including code implementation, debugging, code review, image-processing tasks, and documentation. AI-generated suggestions were reviewed and adapted as part of the project development process.
